@@ -1,0 +1,81 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Platforms>AnyCPU</Platforms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyName>SDRSharp.Radiosonde</AssemblyName>
+    <RootNamespace>SDRSharp.Radiosonde</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);sdrsharp\**;lib\**;tools\**;docs\**</DefaultItemExcludes>
+    <SDRSharpDir>$(MSBuildProjectDirectory)\sdrsharp\</SDRSharpDir>
+    <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
+  <!-- Compile-time only: SDR# supplies its own copies at run time, so nothing is copied (Private=false). -->
+  <ItemGroup>
+    <Reference Include="SDRSharp.Common">
+      <HintPath>..\lib\ref\SDRSharp.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SDRSharp.Radio">
+      <HintPath>..\lib\ref\SDRSharp.Radio.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SDRSharp.PluginsCom">
+      <HintPath>..\lib\ref\SDRSharp.PluginsCom.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SDRSharp.PanView">
+      <HintPath>..\lib\SDRSharp.PanView.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="ProcessorPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="ProcessorPanel.Designer.cs">
+      <DependentUpon>ProcessorPanel.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MapPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="MapPanel.Designer.cs">
+      <DependentUpon>MapPanel.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <!-- WebView2: only the Core and WinForms assemblies are referenced. The package's own build targets would also
+       reference and deploy Microsoft.Web.WebView2.Wpf.dll (WPF, not loaded by SDR#) and the native WebView2Loader.dll
+       for three platforms into the plugin folder, where SDR# loads every DLL with Assembly.LoadFrom. The x64 loader is
+       embedded instead and extracted outside Plugins\ at run time (MapPanel). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" ExcludeAssets="all" GeneratePathProperty="true" />
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>$(PkgMicrosoft_Web_WebView2)\lib_manual\netcoreapp3.0\Microsoft.Web.WebView2.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.WinForms">
+      <HintPath>$(PkgMicrosoft_Web_WebView2)\lib_manual\netcoreapp3.0\Microsoft.Web.WebView2.WinForms.dll</HintPath>
+    </Reference>
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" LogicalName="WebView2Loader.dll" />
+  </ItemGroup>
+
+  <!-- The map page (HTML, JS, CSS, Leaflet) served to WebView2 from the assembly: Map.<relative path>. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Map\**\*" LogicalName="Map.%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Deploys the build output to sdrsharp\Plugins\<AssemblyName>\ (CLAUDE.md, SDR# setup, creates sdrsharp\ once). -->
+  <Target Name="DeployToSDRSharp" AfterTargets="Build">
+    <Error Condition="!Exists('$(SDRSharpDir)SDRSharp.exe')" Text="sdrsharp\SDRSharp.exe not found: run the SDR# setup (CLAUDE.md, Build, deploy, run) once to download SDR#." />
+    <ItemGroup>
+      <_PluginFiles Include="$(OutDir)**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginFiles)" DestinationFolder="$(SDRSharpDir)Plugins\$(AssemblyName)\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

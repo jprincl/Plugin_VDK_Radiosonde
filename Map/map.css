@@ -1,0 +1,81 @@
+html, body, #map {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font: 12px "Segoe UI", sans-serif;
+}
+
+.panel {
+    background: #ffffff;
+    color: #222222;
+    padding: 6px 8px;
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    line-height: 1.4;
+}
+
+body.dark .panel,
+body.dark .leaflet-bar a,
+body.dark .leaflet-control-layers,
+body.dark .leaflet-popup-content-wrapper,
+body.dark .leaflet-popup-tip,
+body.dark .leaflet-tooltip {
+    background: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #555555;
+}
+
+body.dark .leaflet-control-attribution {
+    background: rgba(43, 43, 43, 0.85);
+    color: #cccccc;
+}
+
+body.dark .leaflet-control-attribution a {
+    color: #8fc3ff;
+}
+
+.toolbar a {
+    width: auto !important;
+    min-width: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.toolbar a.on {
+    background: #3c78dc;
+    color: #ffffff;
+}
+
+.legend .item {
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.legend .item.active {
+    font-weight: 700;
+}
+
+.legend .swatch {
+    display: inline-block;
+    width: 14px;
+    height: 4px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.telemetry td {
+    padding: 0 6px 0 0;
+    white-space: nowrap;
+}
+
+.telemetry td.value {
+    text-align: right;
+}
+
+.sonde-icon {
+    background: none;
+    border: none;
+}
